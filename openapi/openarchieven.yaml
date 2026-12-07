@@ -237,8 +237,11 @@ paths:
       description: >
         Returns one specific genealogical record in JSON format (UTF-8).
         The response conforms to the Archive 2 All (A2A) model.
-        Also available as XML, GEDCOM, Turtle (TTL) and N-Triples (NT) by
-        changing the file extension in the URL.
+        Also available as XML, GEDCOM, Turtle (TTL), N-Triples (NT) and
+        Markdown (MD, a compact human- and AI-readable summary with the
+        canonical record URL) by changing the file extension in the URL.
+        On the website the same formats are reachable as
+        https://www.openarchieven.nl/{archive}:{identifier}/md (and /json, /xml, /ttl, /gedcom).
         Note: version 1.1 features improved JSON/XML output and adds N-Triples
         and Turtle formats.
       parameters:
@@ -1100,11 +1103,14 @@ paths:
       tags:
         - Stats
       operationId: getFirstNameStats
+      deprecated: true
       summary: First name frequency statistics for a given place and year
       description: >
         Returns the top-X list of first names in the specified place and year.
         When a person has multiple forenames, only the first is counted.
-        Currently only Amsterdam is available as a place.
+        Deprecated: this endpoint has no data source any more. The first-name counts
+        existed only for Amsterdam (a one-off import from 2019) and are no longer
+        available, so the response always contains an empty firstnames object.
       parameters:
         - name: eventplace
           in: query
@@ -2397,8 +2403,10 @@ components:
             year:
               type: integer
         eventplace:
-          type: [string, "null"]
-          description: Place where the event occurred.
+          type: [array, "null"]
+          items:
+            type: string
+          description: Place(s) where the event occurred, as an array of place names; null when unknown.
         sourcetype:
           type: string
           description: Type of the source document.
@@ -2437,8 +2445,10 @@ components:
           type: string
           description: Type of the event in the requested language.
         eventplace:
-          type: string
-          description: Place where the event occurred.
+          type: [array, "null"]
+          items:
+            type: string
+          description: Place(s) where the event occurred, as an array of place names; null when unknown.
         sourcetype:
           type: string
           description: Type of the source document.
@@ -2516,32 +2526,9 @@ components:
       properties:
         Person:
           type: array
+          description: The persons of the record; always an array, also for a single one.
           items:
-            type: object
-            properties:
-              "@pid":
-                type: string
-              PersonName:
-                type: object
-                properties:
-                  PersonNameFirstName:
-                    type: string
-                  PersonNamePrefixLastName:
-                    type: string
-                  PersonNameLastName:
-                    type: string
-              Age:
-                type: object
-                properties:
-                  PersonAgeLiteral:
-                    type: string
-              BirthPlace:
-                type: object
-                properties:
-                  Place:
-                    type: string
-              Profession:
-                type: string
+            $ref: '#/components/schemas/A2APerson'
         Event:
           type: object
           properties:
@@ -2567,15 +2554,9 @@ components:
                   type: string
         RelationEP:
           type: array
+          description: The person-event relations of the record; always an array, also for a single one.
           items:
-            type: object
-            properties:
-              PersonKeyRef:
-                type: string
-              EventKeyRef:
-                type: string
-              RelationType:
-                type: string
+            $ref: '#/components/schemas/A2ARelationEP'
         Source:
           type: object
           properties:
@@ -2612,6 +2593,41 @@ components:
               type: object
               additionalProperties: true
 
+    A2APerson:
+      type: object
+      properties:
+        "@pid":
+          type: string
+        PersonName:
+          type: object
+          properties:
+            PersonNameFirstName:
+              type: string
+            PersonNamePrefixLastName:
+              type: string
+            PersonNameLastName:
+              type: string
+        Age:
+          type: object
+          properties:
+            PersonAgeLiteral:
+              type: string
+        BirthPlace:
+          type: object
+          properties:
+            Place:
+              type: string
+        Profession:
+          type: string
+    A2ARelationEP:
+      type: object
+      properties:
+        PersonKeyRef:
+          type: string
+        EventKeyRef:
+          type: string
+        RelationType:
+          type: string
     WeatherMeasurement:
       type: object
       description: >
@@ -2779,7 +2795,10 @@ components:
         eventdate:
           $ref: '#/components/schemas/EventDate'
         eventplace:
-          type: string
+          type: [array, "null"]
+          items:
+            type: string
+          description: Place(s) where the event occurred, as an array of place names; null when unknown.
         sourcetype:
           type: string
         url:
