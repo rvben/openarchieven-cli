@@ -91,7 +91,7 @@ jobs:
         shell: bash
         run: |
           uv venv "${RUNNER_TEMP}/build-venv"
-          uv pip install --python "${RUNNER_TEMP}/build-venv/bin/python" maturin ziglang
+          uv pip install --python "${RUNNER_TEMP}/build-venv/bin/python" maturin==1.17.0 ziglang==0.17.1
           echo "${RUNNER_TEMP}/build-venv/bin" >> "$GITHUB_PATH"
 
       - name: make build-wheel
@@ -126,7 +126,7 @@ jobs:
         shell: bash
         run: |
           uv venv "${RUNNER_TEMP}/build-venv"
-          uv pip install --python "${RUNNER_TEMP}/build-venv/bin/python" maturin
+          uv pip install --python "${RUNNER_TEMP}/build-venv/bin/python" maturin==1.17.0
           echo "${RUNNER_TEMP}/build-venv/bin" >> "$GITHUB_PATH"
       - name: make build-sdist
         run: make build-sdist
