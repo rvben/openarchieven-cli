@@ -290,14 +290,19 @@ fn map_error_status(status: reqwest::StatusCode, body: &[u8], retry_after: Optio
 }
 
 /// Parse the upstream's structured 400 body once. The openarchieven.nl API
-/// returns `{"error_code","error_description"}`; both are surfaced as
-/// upstream metadata. Falls back to a truncated raw snippet otherwise.
+/// returns `{"error_code","error_description"}` with a numeric code; both are
+/// surfaced as upstream metadata, the code as text. Falls back to a truncated
+/// raw snippet otherwise.
 fn map_validation_400(body: &[u8]) -> Error {
     let Ok(v) = serde_json::from_slice::<Value>(body) else {
         let snippet: String = String::from_utf8_lossy(body).chars().take(200).collect();
         return Error::new(ErrorKind::Validation, snippet);
     };
-    let code = v.get("error_code").and_then(|c| c.as_str()).unwrap_or("");
+    let code = match v.get("error_code") {
+        Some(Value::String(code)) => code.clone(),
+        Some(Value::Number(code)) => code.to_string(),
+        _ => String::new(),
+    };
     let desc = v
         .get("error_description")
         .and_then(|c| c.as_str())
@@ -490,6 +495,15 @@ mod tests {
         assert_eq!(err.kind(), crate::error::ErrorKind::Validation);
         assert_eq!(err.upstream_code(), Some("OOPS"));
         assert_eq!(err.upstream_message(), Some("something went wrong"));
+    }
+
+    #[test]
+    fn map_validation_400_reads_the_numeric_code_the_api_sends() {
+        let err = map_validation_400(br#"{"error_code":4,"error_description":"Invalid lang"}"#);
+        assert_eq!(err.kind(), crate::error::ErrorKind::Validation);
+        assert_eq!(err.upstream_code(), Some("4"));
+        assert_eq!(err.upstream_message(), Some("Invalid lang"));
+        assert_eq!(err.message(), "Invalid lang");
     }
 
     #[test]
