@@ -1,4 +1,7 @@
-[[hooks]]
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
 id = "cargo-fmt"
 name = "cargo fmt"
 entry = "cargo fmt --all -- --check"
@@ -6,7 +9,7 @@ language = "system"
 files = "\\.rs$"
 pass_filenames = false
 
-[[hooks]]
+[[repos.hooks]]
 id = "cargo-clippy"
 name = "cargo clippy"
 entry = "cargo clippy --all-targets --all-features -- -D warnings"
@@ -14,7 +17,7 @@ language = "system"
 files = "\\.rs$"
 pass_filenames = false
 
-[[hooks]]
+[[repos.hooks]]
 id = "conventional-commits"
 name = "conventional commits"
 entry = "vership lint-commit"
