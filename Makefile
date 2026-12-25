@@ -3,7 +3,10 @@
         release-build release-archive homebrew-formula \
         build-wheel build-sdist publish-crates publish-pypi \
         openapi-refresh openapi-check openapi-drift-status \
-        test-live clean
+        test-live clean msrv
+
+# Minimum supported Rust version, read from Cargo.toml.
+MSRV := $(shell sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)
 
 check: lint test
 
@@ -16,6 +19,9 @@ test:
 lint:
 	cargo fmt --all -- --check
 	cargo clippy --all-targets --all-features -- -D warnings
+
+msrv:
+	cargo +$(MSRV) check --locked --all-targets
 
 fmt:
 	cargo fmt --all
