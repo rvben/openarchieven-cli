@@ -17,9 +17,7 @@ language = "system"
 files = "\\.rs$"
 pass_filenames = false
 
-[[repos.hooks]]
-id = "conventional-commits"
-name = "conventional commits"
-entry = "vership lint-commit"
-language = "system"
-stages = ["commit-msg"]
+[[repos]]
+repo = "https://github.com/compilerla/conventional-pre-commit"
+rev = "v3.6.0"
+hooks = [{ id = "conventional-pre-commit", stages = ["commit-msg"] }]
